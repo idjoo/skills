@@ -1,97 +1,36 @@
 ---
 name: commit
-description: "Smart atomic commits with Conventional Commits and emoji. Use when committing changes, creating git commits, or when the user says 'commit'. Analyzes workspace changes, splits into logical atomic units, and commits with emoji conventional format (type(scope): emoji description)."
+description: Create atomic Git commits using Conventional Commits and emoji, optionally pushing them. Use when the user asks to commit changes.
 ---
 
-# Smart Atomic Commits
+# Commit
 
-Analyze workspace changes, split into logical atomic units, and commit with emoji conventional format.
+## Workflow
 
-## Process
+1. **Inspect.** Check `git status`, the staged and unstaged diffs, and untracked files. Read untracked files before staging them. Determine the requested scope and account for every change in it.
+2. **Select.** Honor any paths or scope the user specified. Otherwise, if changes are already staged, commit the staged contents and leave unstaged and untracked changes alone. If nothing is staged, include all modified, deleted, and untracked files. If the selected scope is empty, report that there is nothing to commit and proceed to the push step only if requested.
+3. **Group.** Split independent changes into atomic commits that each represent a coherent purpose. Keep dependent source, tests, and documentation together when they belong to the same change. Preserve the exact selected contents of partially staged files; use patch staging or another safe method when splitting them. If a safe split is impractical, keep the selected changes together.
+4. **Commit.** Isolate each group in the index, inspect its staged diff, and commit it using the format below. Preserve staged and unstaged changes outside the group, including partially staged contents; use a temporary index or another safe method when needed. If a commit or hook fails, report the failure and leave the remaining changes available for inspection.
+5. **Push.** If the user includes `--push` or otherwise explicitly requests a push, run `git push` after all selected changes have been committed (or when there is nothing to commit). Use the configured upstream unless the user specifies a destination. If there is no upstream or the push fails, report the error and leave the commits local. Never force-push unless explicitly requested. Skip this step if a commit fails.
+6. **Report.** Check the final status and report the commit hashes, subjects, any selected changes left uncommitted, and the push result when requested.
 
-1. **Inspect**: Run `git status` and `git diff HEAD` to understand changes
-2. **Auto-stage**: If nothing is staged, `git add` all modified and new files
-3. **Analyze**: Identify if multiple distinct logical changes should be split based on:
-   - Different concerns (unrelated parts of codebase)
-   - Different types (features vs fixes vs refactoring)
-   - File patterns (source vs docs vs config)
-   - Logical grouping (easier to understand separately)
-   - Size (large changes clearer when broken down)
-4. **Commit**: For each atomic unit, stage relevant files and commit
+## Message format
 
-## Commit Format
+Use `type(scope)!: emoji description`, with a subject under 72 characters. Write the description in the imperative and explain the purpose when possible. Use a lowercase, hyphenated scope where meaningful; omit it for a global change. For a breaking change, add `!` and a `BREAKING CHANGE:` footer describing the impact.
 
-```
-type(scope)!: emoji description
-```
-
-| Component | Required | Notes |
-|-----------|----------|-------|
-| `type` | Yes | Conventional commit type |
-| `(scope)` | No | Lowercase, hyphenated (e.g., `user-auth`, `api-client`). Omit only when truly global |
-| `!` | No | Breaking change indicator |
-| `emoji` | Yes | After the colon, before description |
-| `description` | Yes | Imperative mood, present tense |
-
-**Constraints**: First line under 72 characters. Focus on "why" over "what". Imperative mood ("add" not "added").
-
-## Breaking Changes
-
-Add `!` after scope/type. Include `BREAKING CHANGE` footer:
-
-```bash
-git commit -m "feat(api)!: 💥 change auth response format" \
-  -m "BREAKING CHANGE: /auth/login now returns { token, user } instead of { accessToken, refreshToken }"
-```
-
-## Commit Types
-
-| Type | Emoji | Description |
-|------|-------|-------------|
+| Type | Default emoji | Use |
+|------|---------------|-----|
 | `feat` | ✨ | New feature |
 | `fix` | 🐛 | Bug fix |
 | `docs` | 📝 | Documentation |
-| `style` | 💄 | Code style (formatting) |
-| `refactor` | ♻️ | Neither fix nor feature |
+| `style` | 💄 | Formatting or code style |
+| `refactor` | ♻️ | Restructuring without a feature or fix |
 | `perf` | ⚡️ | Performance improvement |
-| `test` | ✅ | Adding/fixing tests |
-| `chore` | 🔧 | Build process, tools |
-| `ci` | 🚀 | CI/CD improvements |
-| `revert` | ⏪️ | Reverting changes |
+| `test` | ✅ | Tests |
+| `chore` | 🔧 | Tooling or maintenance |
+| `ci` | 🚀 | CI/CD |
+| `revert` | ⏪️ | Revert |
 
-## Extended Emoji Reference
+Use the default emoji or choose a more specific one from the [extended emoji reference](references/emoji.md).
 
-**Features**: 🏷️ types, 💬 text/literals, 🌐 i18n, 👔 business logic, 📱 responsive, 🚸 UX, 🦺 validation, 🧵 concurrency, 🔍️ SEO, 🔊 logs, 🚩 feature flags, 💥 breaking, ♿️ a11y, ✈️ offline, 📈 analytics
-
-**Fixes**: 🩹 simple fix, 🥅 catch errors, 👽️ external API changes, 🔥 remove code, 🚑️ hotfix, 💚 CI fix, ✏️ typos, 🔇 remove logs, 🚨 linter warnings, 🔒️ security
-
-**Refactoring**: 🚚 move/rename, 🏗️ architecture, ⚰️ dead code, 🎨 structure/format
-
-**Chore**: 🔀 merge, 📦️ packages, ➕ add dep, ➖ remove dep, 🌱 seeds, 🧑‍💻 DX, 👥 contributors, 🎉 init project, 🔖 release, 📌 pin deps, 👷 CI system, 📄 license, 🙈 gitignore
-
-**Docs**: 💡 source comments
-
-**Testing**: 🤡 mocks, 📸 snapshots, 🧪 failing test
-
-**UI/Assets**: 💫 animations, 🍱 assets
-
-**Database**: 🗃️ DB changes
-
-**Other**: ⚗️ experiments, 🚧 WIP
-
-## Examples
-
-```
-feat: ✨ add user authentication system
-fix(parser): 🐛 resolve memory leak in rendering process
-refactor(api): ♻️ simplify error handling logic
-feat(api)!: 💥 change authentication endpoint response format
-```
-
-**Split example** (one diff, four commits):
-```
-feat(solc): ✨ add new version type definitions
-docs(solc): 📝 update documentation for new versions
-chore(deps): 🔧 update package.json dependencies
-test(solc): ✅ add unit tests for new version features
-```
+Example: `fix(parser): 🐛 prevent memory leaks during rendering`
