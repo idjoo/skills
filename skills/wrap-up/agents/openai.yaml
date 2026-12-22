@@ -1,0 +1,5 @@
+interface:
+  display_name: "Wrap Up"
+  short_description: "Publish agreed ADRs, a spec, and child tickets after grilling"
+policy:
+  allow_implicit_invocation: false
