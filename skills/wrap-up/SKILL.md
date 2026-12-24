@@ -1,6 +1,6 @@
 ---
 name: wrap-up
-description: Finish grilling by pushing the agreed ADRs to the default branch and publishing a spec with child tickets.
+description: Finish grilling by pushing agreed ADRs to the default branch and publishing the spec and its child tickets.
 disable-model-invocation: true
 ---
 

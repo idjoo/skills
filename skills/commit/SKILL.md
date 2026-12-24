@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Create atomic Git commits using Conventional Commits and emoji, optionally pushing them. Use when the user asks to commit changes.
+description: Always use this skill before you create or amend a Git commit, including during another task. Group changes into atomic commits and use Conventional Commits with emoji. Push only on explicit request.
 ---
 
 # Commit

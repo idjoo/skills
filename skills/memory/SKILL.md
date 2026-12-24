@@ -1,6 +1,6 @@
 ---
 name: memory
-description: Recall saved preferences, decisions, lessons, and personal notes when they can affect the task. Use for requests to remember, recall, update, forget, or organize memories. Change notes only on explicit request.
+description: Check saved preferences, decisions, lessons, and personal notes whenever they can affect the task. Also use this skill when the user asks to recall, save, update, forget, or organize memories. Change notes only on explicit request.
 ---
 
 # Memory

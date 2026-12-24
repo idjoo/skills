@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Commit changes, push the branch, and open a PR with a Conventional Commit and Gitmoji title for later squash merging.
+description: Commit changes, push the branch, and create or update a pull request for squash merging. Leave it open for review.
 disable-model-invocation: true
 ---
 
@@ -15,4 +15,6 @@ disable-model-invocation: true
 5. **Publish.** Push the topic branch to the intended head repository, setting its upstream on first push. Never force-push. Stop on failure. Verify the remote head matches local HEAD. Look up an open PR for that exact head repository, branch, and base. Create one if missing. Otherwise reuse it, preserving reviewer context and user edits when refreshing the title and body.
 6. **Report.** Return the PR URL and title, base and head branches, commit hashes and subjects, push and check results, and any changes left uncommitted.
 
-Example title — `fix(auth): 🐛 preserve the return URL after sign-in`
+Example title
+
+`fix(auth): 🐛 preserve the return URL after sign-in`

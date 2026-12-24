@@ -1,0 +1,5 @@
+interface:
+  display_name: "Commit"
+  short_description: "Create or amend Git commits with Conventional Commits and emoji"
+policy:
+  allow_implicit_invocation: true

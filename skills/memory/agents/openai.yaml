@@ -1,0 +1,5 @@
+interface:
+  display_name: "Memory"
+  short_description: "Recall saved notes and change them only on request"
+policy:
+  allow_implicit_invocation: true
